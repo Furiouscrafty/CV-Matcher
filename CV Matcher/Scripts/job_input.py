@@ -1,5 +1,7 @@
 """The python module allowing the user to input job requirements """
 
+from __future__ import annotations
+
 # Libraries
 import html
 
@@ -28,16 +30,17 @@ def advert_validation(advert: str) -> str:
     # Remove HTML entities and unnecessary whitespace
     advert = html.unescape(advert)
 
-    # Remove tabs and extra spaces/newlines
+    # Remove tabs and use the same line ending everywhere
     advert = advert.replace("\t", " ")
+    advert = advert.replace("\r\n", "\n")
 
-    # Remove extra spaces and newlines
+    # Remove extra spaces
     while "  " in advert:
         advert = advert.replace("  ", " ")
-    
+
     # Remove extra newlines
     while "\n\n" in advert:
-        advert = advert.replace("\n\n", "\r\n")
+        advert = advert.replace("\n\n", "\n")
 
     # Strip leading and trailing whitespace and convert to lowercase
     advert = advert.strip()

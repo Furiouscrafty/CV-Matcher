@@ -13,7 +13,7 @@ from collections.abc import Iterator
 
 
 # Functions
-def open_file(filename: str)->BinaryIO| None:
+def open_file(filename: str|Path)->BinaryIO| None:
     """Open a CV file in binary mode. Return None if it can't be opened.
 
     Parameters: filename - the path to the CV file to be opened
@@ -65,7 +65,7 @@ def extract_text(filename: str) -> str | None:
     if not text.strip():
         print("Error: can't read any text from this file.")
         return None
-    return text.lower()
+    return text
 
 
 # Made by Claude as I didn't know how to make the file extraction work with tables

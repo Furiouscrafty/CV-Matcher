@@ -31,6 +31,7 @@
     <Compile Include="Scripts\matcher.py" />
     <Compile Include="source\tests\extract_function_test.py" />
     <Compile Include="source\tests\job_input_test.py" />
+    <Compile Include="source\tests\matcher_test.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="source\" />
