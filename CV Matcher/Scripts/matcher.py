@@ -1,5 +1,7 @@
 """This module contains functions for matching job requirements with CVs."""
 
+from __future__ import annotations
+
 # Libraries
 import sqlite3
 from pathlib import Path
@@ -11,7 +13,9 @@ DATABASE = ROOT / "skills.db"
 
 
 # Functions
-def match_requirements(cv: str, job_requirements: str, connection: sqlite3.Connection):
+
+# Match job requirements with CV and return dictionary of found and missing requirements
+def match_requirements(cv: str, job_requirements: str, connection: sqlite3.Connection) -> dict | None:
     """ Match the job requirements with the CV and return a dictionary 
     of found and missing requirements.
 
@@ -26,7 +30,7 @@ def match_requirements(cv: str, job_requirements: str, connection: sqlite3.Conne
     
     #Dictionary to store found and missing requirements
     requirements = {
-    "found": set(),
+    "found": {},
     "missing": set(),
     "score": 0,
     }
@@ -60,21 +64,21 @@ def match_requirements(cv: str, job_requirements: str, connection: sqlite3.Conne
         if alias:
             terms[name].add(alias.lower())
 
-    #for loop
+    # For each skill in the advert, count how often the CV uses it
     for name, names in terms.items():
         if any(contains(term, job_requirements) for term in names):
-            if any(contains(term, cv) for term in names):
-                requirements["found"].add(name)
+            count = count_occurrences(names, cv)
+            if count > 0:
+                requirements["found"][name] = count
             else:
                 requirements["missing"].add(name)
 
-    total = len(requirements["found"]) + len(requirements["missing"])
+    found = len(requirements["found"])
+    total = found + len(requirements["missing"])
     if total == 0:
         print("No skills found in the job advert")
-        requirements["score"] = 0
         return None
 
-    found = len(requirements["found"])
     requirements["score"] = round((found / total) * 100)
     return requirements
 
@@ -90,3 +94,18 @@ def contains(term: str, text: str) -> bool:
     pattern = rf"(?<!\w){re.escape(term)}(?![\w+#])"
     return re.search(pattern, text) is not None
 
+# Count occurrences of term in given text, considering word boundaries
+def count_occurrences(terms: set[str], text: str) -> int:
+    """Count how often a skill appears in the text under any of its names.
+
+    Parameters:
+        terms - the skill's name and aliases
+        text - the text to search
+    Returns: the number of matches, counting each mention only once
+    """
+
+    # Longest first, so "microsoft excel" is matched before "excel"
+    ordered = sorted(terms, key=len, reverse=True)
+    joined = "|".join(re.escape(term) for term in ordered)
+    pattern = rf"(?<!\w)(?:{joined})(?![\w+#])"
+    return len(re.findall(pattern, text))

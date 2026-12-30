@@ -5,7 +5,9 @@ import sqlite3
 from Scripts import extract, job_input, matcher
 
 # Functions
-def main():
+def main() -> None:
+    """Main function to run the CV Matcher program."""
+
     cv = extract.extract_text(input("Enter the path to the CV file: "))
     if cv is None:
         return
@@ -25,11 +27,18 @@ def main():
 
     if result is not None:
         print(f"Match score: {result['score']}%")
-        print("Found:", ", ".join(sorted(result["found"])))
+        print("Found:")
+        for skill, count in sorted(result["found"].items()):
+            print(f"  {skill}: used {count} time(s)")
         print("Missing:", ", ".join(sorted(result["missing"])))
+    else:
+        return
 
-#Main Program
-status = True
-while status:
-    main()
-    status = input("Do you want to run the program again? (y/n): ").lower() == "y" or input("Do you want to run the program again? (y/n): ").lower() == "yes"
+
+# Main Program
+if __name__ == "__main__":
+    status = True
+    while status:
+        main()
+        answer = input("Do you want to run the program again? (y/n): ").lower()
+        status = answer in ("y", "yes")
