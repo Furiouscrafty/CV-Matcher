@@ -41,7 +41,7 @@ def test_half_match(connection):
         "Python, SQL", "Python, SQL, Git, Docker", connection
     )
     assert result == {
-        "found": {"python", "sql"},
+        "found": {"python": 1, "sql": 1},
         "missing": {"git", "docker"},
         "score": 50,
     }
@@ -63,7 +63,7 @@ def test_score_is_rounded(connection):
 def test_aliases(connection):
     result = match_requirements("JS and Postgres", "JavaScript, PostgreSQL",
                                 connection)
-    assert result["found"] == {"javascript", "postgresql"}
+    assert result["found"] == {"javascript": 1, "postgresql": 1}
 
 
 # A skill split over two lines is still found
