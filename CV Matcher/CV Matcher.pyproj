@@ -25,13 +25,18 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="main.py" />
+    <Compile Include="Scripts\database.py" />
     <Compile Include="Scripts\extract.py" />
+    <Compile Include="Scripts\job_input.py" />
+    <Compile Include="Scripts\matcher.py" />
     <Compile Include="source\tests\extract_function_test.py" />
+    <Compile Include="source\tests\job_input_test.py" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="source\" />
     <Folder Include="Scripts\" />
     <Folder Include="source\tests\" />
+    <Folder Include="source\tests\data\" />
   </ItemGroup>
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
   <!-- Uncomment the CoreCompile target to enable the Build command in

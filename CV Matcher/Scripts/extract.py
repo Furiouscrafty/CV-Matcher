@@ -9,10 +9,10 @@ from typing import BinaryIO
 from pypdf import PdfReader
 from docx import Document
 from docx.table import Table
+from collections.abc import Iterator
 
 
-#Functions
-
+# Functions
 def open_file(filename: str)->BinaryIO| None:
     """Open a CV file in binary mode. Return None if it can't be opened.
 
@@ -23,11 +23,12 @@ def open_file(filename: str)->BinaryIO| None:
 
 
     try:
+        # Open in binary mode and return the file object
         return open(filename, "rb")
-    except FileNotFoundError:
+    except FileNotFoundError: # The error I expected to be raised
         print("Error: the file does not exist.")
         return None
-    except Exception as e:
+    except Exception as e: # Any other error when opening the file
         print(f"Unexpected Error: {e}")
         return None
 
@@ -42,13 +43,12 @@ def extract_text(filename: str) -> str | None:
 
 
     file = open_file(filename)
-
     if file is None:
         return None
 
     with file:
         suffix = Path(filename).suffix.lower()
-        try:
+        try: # Extract text based on file type
             if suffix == ".pdf":
                 text = "\n".join(page.extract_text() or "" for page in PdfReader(file).pages)
             elif suffix == ".docx":
@@ -56,20 +56,27 @@ def extract_text(filename: str) -> str | None:
             else:
                 print("Error: please use a PDF or .docx file.")
                 return None
-        except Exception as e:
+        except Exception as e: 
+            # Not sure what error may be raised when reading the file, so catch all exceptions
             print(f"Unexpected Error: {e}")
             return None
 
+    # Check if any text was extracted from the file
     if not text.strip():
         print("Error: can't read any text from this file.")
         return None
-    return text
+    return text.lower()
 
 
-#Made by Claude as I didn't know how to make the file extraction work with tables
+# Made by Claude as I didn't know how to make the file extraction work with tables
+def docx_lines(container) -> Iterator[str]:
+    """Yield each line of text from a document or table cell.
+    
+    Parameters: container - a Document or Cell object
+    Returns: an iterator over the lines of text in the container
+    """
 
-def docx_lines(container):
-    """Yield each line of text from a document or table cell."""
+    # Iterate over the inner content of the container
     for item in container.iter_inner_content():
         if isinstance(item, Table):
             for row in item.rows:
