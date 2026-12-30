@@ -75,7 +75,7 @@ def match_requirements(cv: str, job_requirements: str, connection: sqlite3.Conne
         return None
 
     found = len(requirements["found"])
-    requirements["score"] = round(found / total * 100)
+    requirements["score"] = round((found / total) * 100)
     return requirements
 
 
